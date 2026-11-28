@@ -1,0 +1,43 @@
+---
+- name: Préparer la VM 2 (base de données)
+  hosts: db
+  become: true
+  vars:
+    db_name: internship_tracker
+    db_user: tracker
+    app_hosts:
+      - "10.0.0.4"
+      - "vm1-web-app.internal.cloudapp.net"
+  tasks:
+    - name: Installer MySQL et le connecteur Python
+      ansible.builtin.apt:
+        name:
+          - mysql-server
+          - python3-pymysql
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Démarrer et activer MySQL
+      ansible.builtin.service:
+        name: mysql
+        state: started
+        enabled: true
+
+    - name: Créer la base de l'application
+      community.mysql.mysql_db:
+        name: "{{ db_name }}"
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+
+    - name: Créer l'utilisateur applicatif pour chaque hôte autorisé
+      community.mysql.mysql_user:
+        name: "{{ db_user }}"
+        host: "{{ item }}"
+        password: "{{ db_password }}"
+        update_password: on_create
+        priv: "{{ db_name }}.*:ALL"
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+      loop: "{{ app_hosts }}"
+      no_log: true
