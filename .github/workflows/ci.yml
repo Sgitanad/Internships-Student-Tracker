@@ -78,8 +78,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Installer ansible-lint
-        run: pip install ansible-core ansible-lint
+      - name: Installer ansible-lint et la collection MySQL
+        run: |
+          pip install ansible-core ansible-lint
+          ansible-galaxy collection install community.mysql
 
       - name: Lint (ansible-lint)
-        run: ansible-lint ansible/playbook.yml
+        run: ansible-lint ansible/playbook.yml ansible/db.yml ansible/env.yml
