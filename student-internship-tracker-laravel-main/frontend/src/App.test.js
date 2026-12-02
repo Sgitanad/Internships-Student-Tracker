@@ -3,5 +3,5 @@ import App from "./App";
 
 test("l'application s'affiche sans erreur", () => {
   const { container } = render(<App />);
-  expect(container).toBeInTheDocument();
+  expect(container).toBeNull();
 });
